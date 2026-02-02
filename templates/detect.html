@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Detection</title>
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 20px;
+    padding-top: 80px; /* Adjusted to prevent navbar overlap */
+    background: linear-gradient(135deg, #6d082a, #e5b1cb, #e5b1cb, #6d082a);
+    box-sizing: border-box;
+        }
+        h1{
+           
+            margin-top: 10px;
+            
+color:#6d082a;
+        }
+        /* video cam */
+        video, img {
+            border: 6px solid #333;
+            max-width: 51%;
+            width: 55vw;
+            height: 70vh;
+            display: block;
+            margin: auto;
+            border-radius: 20px;
+            box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.4);
+            background-color:#e5b1cb;
+        }
+        #personDetails {
+            margin-top: 15px;
+            font-size: 18px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            margin-top: 15px;
+            cursor: pointer;
+            background-color: #6d082a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #6d082a;
+        }
+
+
+       /* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #e7bdda;
+    padding: 15px 20px;
+    margin-bottom: 5px;
+    width: 100%;
+    position: fixed; /* Keeps navbar at the top */
+    top: 0;
+    left: 0;
+    z-index: 1000; /* Ensures navbar stays above other elements */
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Logo Container - Ensures it Stays on the Extreme Left */
+.navbar .icon-container {
+    display: flex;
+    align-items: center;
+}
+
+/* TnF Circle Logo */
+.circle {
+    width: 40px;
+    height: 40px;
+    background: #854561;
+    color: #e5b1cb;
+    text-align: center;
+    line-height: 40px;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+/* TrackNFind Text */
+.logo-text {
+    color: #6d082a;
+    font-size: 20px;
+    font-weight: bold;
+    margin-left: 8px;
+}
+
+/* Navigation Menu */
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 40px;
+    padding: 0;
+    margin: 0;
+}
+
+nav ul li {
+    display: inline;
+}
+
+nav ul li a {
+    color: #7a3d4b;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 10px 40px;
+    transition: 0.3s ease-in-out;
+}
+
+nav ul li a:hover,
+nav ul li a.active {
+    text-decoration: underline;
+}
+
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <div class="icon-container">
+                <div class="circle">TnF</div>
+                <span class="logo-text">TrackNFind</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('main') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About Us</a></li>
+                    <li><a href="{{ url_for('index') }}">Report Case</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <h1>TrackNFind: Real-Time Detection</h1>
+
+    <video id="webcam" autoplay></video>
+    <img id="processedImage" style="display: none;" alt="Processed Frame">
+    <br>
+    <button id="startButton" onclick="startDetection()">Start Detection</button>
+    <p id="personDetails"></p>
+
+    <script>
+        const video = document.getElementById("webcam");
+        const processedImage = document.getElementById("processedImage");
+        let detectionActive = false;
+        
+        async function startWebcam() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+            } catch (error) {
+                alert("Failed to access the webcam. Please allow camera permissions.");
+            }
+        }
+
+        async function startDetection() {
+            detectionActive = true;
+            document.getElementById("startButton").disabled = true;
+            processFrame();
+        }
+
+        async function processFrame() {
+            if (!detectionActive) return;
+
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL("image/jpeg");
+
+                const response = await fetch('{{ url_for("process_webcam") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: imageData })
+                });
+
+                const data = await response.json();
+                
+                if (data.image) {
+                    processedImage.src = data.image;
+                    processedImage.style.display = "block";
+                    video.style.display = "none";
+                }
+
+                if (data.person_info) {
+                    document.getElementById('personDetails').innerHTML = `
+                        <strong style="color: green;">Match Found!</strong><br>
+                        <strong>Name:</strong> ${data.person_info.name}<br>
+                        <strong>Age:</strong> ${data.person_info.age}<br>
+                        <strong>Last Seen:</strong> ${data.person_info.last_seen}<br>
+                        <strong>Description:</strong> ${data.person_info.description}
+                    `;
+                    detectionActive = false;
+                } else {
+                    document.getElementById('personDetails').innerHTML = 
+                        "<strong style='color: red;'>No match found. Scanning...</strong>";
+                    setTimeout(processFrame, 500);
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                detectionActive = false;
+            }
+        }
+
+        window.onload = startWebcam;
+    </script>
+    <br>
+   
+</body>
+</html>

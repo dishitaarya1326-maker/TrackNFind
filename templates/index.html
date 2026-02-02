@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Missing Person</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #6d082a, #e5b1cb, #e5b1cb, #6d082a);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e7bdda;
+            padding: 6px 0px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0px px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar .icon-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .circle {
+            width: 50px;
+            height: 50px;
+            background: #854561;
+            color: #e5b1cb;
+            text-align: center;
+            line-height: 50px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            color: #6d082a;
+            font-size: 22px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 50px;
+            padding: 0;
+        }
+
+        nav ul li {
+            display: inline;
+        }
+
+        nav ul li a {
+            color: #7a3d4b;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 15px 40px;
+            transition: 0.3s ease-in-out;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            text-decoration: underline;
+        }
+
+        .container {
+            background: #91074c6c;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+            width: 700px;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+            margin-top: 100px; /* Push content below navbar */
+        }
+
+        h2 {
+            color: #6d082a;
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 2px solid #6d082a;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            color: black;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #6d082a;
+            box-shadow: 0 0 8px rgba(172, 120, 133, 0.5);
+            color: #060505;
+        }
+
+        input[type="file"] {
+            background: white;
+            padding: 8px;
+            border-color: #6d082a;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #8b5d6d, #6d082a);
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 47, 99, 0.3);
+        }
+
+        button:hover {
+            background: #895465;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        a {
+            display: block;
+            margin-top: 15px;
+            color: #6d082a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <div class="icon-container">
+                <div class="circle">TnF</div>
+                <span class="logo-text">TrackNFind</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('main') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
+                    <li><a href="{{ url_for('index') }}">Report Case</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Upload Missing Person Details</h2>
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <label>Name:</label>
+            <input type="text" name="name" required>
+
+            <label>Age:</label>
+            <input type="number" name="age" required>
+
+            <label>Last Seen:</label>
+            <input type="datetime-local" name="last_seen" required>
+
+            <label>Description:</label>
+            <textarea name="description" rows="3" required></textarea>
+
+            <label>Upload Image:</label>
+            <input type="file" name="file" accept="image/*" required>
+
+            <button type="submit">Upload</button>
+        </form>
+        <a href="/detect">Go to Real-Time Detection</a>
+    </div>
+
+</body>
+</html>
