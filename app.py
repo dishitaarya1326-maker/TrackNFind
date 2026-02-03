@@ -1,3 +1,4 @@
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, jsonify
 import os
 import cv2
@@ -9,6 +10,7 @@ from bson import ObjectId
 from ultralytics import YOLO
 from facenet_pytorch import InceptionResnetV1
 from PIL import Image
+load_dotenv()
 
 def get_face_embedding(image, box):
     x1, y1, x2, y2 = map(int, box)
@@ -29,8 +31,14 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 model = YOLO('yolov10n-face.pt')
 facenet = InceptionResnetV1(pretrained='vggface2').eval()
 
-mongo_uri = "mongodb+srv://dishitaarya13_db_user:Vandna%401326@cluster0.5zmi3.mongodb.net/?appName=Cluster0"
+
+mongo_uri = os.getenv("MONGO_URI")
+
+if not mongo_uri:
+    raise ValueError("MongoDB URI not found. Check .env file.")
+
 client = MongoClient(mongo_uri)
+
 db = client.TRACKNFIND
 missing_persons_collection = db.missing_persons
 latest_upload_collection = db.latest_upload
